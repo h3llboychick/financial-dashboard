@@ -96,9 +96,17 @@ export default function Dashboard({ entries, wallets = [], ledgers, categories, 
       .slice(0, 3)
   }, [rules])
 
-  const walletTotal = wallets
-    .filter(wallet => (wallet.currency || currency.code) === currency.code)
-    .reduce((sum, wallet) => sum + (Number(wallet.balance) || 0), 0)
+  // Wallet balances come in their own currency; the total is only meaningful
+  // once everything is converted into the account currency.
+  const walletValues = wallets.map(wallet => {
+    const code = wallet.currency || currency.code
+    const value = Number(wallet.balance) || 0
+    if (code === currency.code) return { wallet, value: value, converted: true }
+    const rate = exchangeRateState?.target === currency.code ? exchangeRateState.rates?.[code] : null
+    return { wallet, value: Number.isFinite(rate) ? value * rate : 0, converted: Number.isFinite(rate) }
+  })
+  const walletTotal = walletValues.reduce((sum, item) => sum + item.value, 0)
+  const walletTotalPartial = walletValues.some(item => !item.converted)
 
   const spending = analytics.spending
   const pace = spending?.average > 0 ? Math.min(100, spending.current / spending.average * 100) : null
@@ -217,7 +225,9 @@ export default function Dashboard({ entries, wallets = [], ledgers, categories, 
           ))}
           <div className="mt-auto pt-3 mt-3 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between">
             <span className="text-xs text-gray-400 dark:text-gray-500">Total</span>
-            <span className="text-base font-bold tabular-nums text-gray-900 dark:text-gray-100">{money(walletTotal, format)}</span>
+            <span className="text-base font-bold tabular-nums text-gray-900 dark:text-gray-100">
+              {walletTotalPartial ? '≈ ' : ''}{money(walletTotal, format)}
+            </span>
           </div>
         </div>
 

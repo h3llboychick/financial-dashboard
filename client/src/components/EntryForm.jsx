@@ -3,7 +3,7 @@ import { createEntry } from '../api.js'
 import { useCurrency } from '../contexts/CurrencyContext.jsx'
 
 export default function EntryForm({ wallets, ledgers, categories, onSuccess}) {
-  const { currency, currencies } = useCurrency()
+  const { currency, currencies, format } = useCurrency()
   const today = new Date().toISOString().split('T')[0]
   const [walletId, setWalletId] = useState('')
   const [ledgerId, setLedgerId] = useState('')
@@ -91,105 +91,169 @@ export default function EntryForm({ wallets, ledgers, categories, onSuccess}) {
   }
 
   const selectedCat = ledgerCategories.find(c => c.id === Number(categoryId))
+  const selectedWallet = wallets.find(w => w.id === Number(walletId))
+  const ledgerType = selectedLedger?.type || 'expense'
+  const parsed = parseFloat(amount)
+  const previewAmount = Number.isFinite(parsed) && parsed > 0 ? parsed : null
+  const balanceAfter = selectedWallet && previewAmount !== null && Number.isFinite(selectedWallet.balance)
+    ? (ledgerType === 'income' ? selectedWallet.balance + previewAmount : selectedWallet.balance - previewAmount)
+    : null
+
+  const ledgerTone = {
+    expense: 'text-red-600 dark:text-red-400',
+    income: 'text-emerald-600 dark:text-emerald-400',
+    investment: 'text-sky-600 dark:text-sky-400',
+  }[ledgerType]
 
   return (
-    <div className="max-w-md mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
-      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-5">Add Entry</h2>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <Field label="Ledger">
-          <select value={ledgerId} onChange={e => setLedgerId(e.target.value)} className="input">
+    <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-4 items-start">
+      <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 shadow-sm p-6">
+        <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100">Add an entry</h2>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-5">It goes straight into this month&apos;s totals</p>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="flex flex-wrap gap-2">
             {ledgers.map(ledger => (
-              <option key={ledger.id} value={ledger.id}>{ledger.name}</option>
+              <button
+                key={ledger.id}
+                type="button"
+                onClick={() => setLedgerId(ledger.id)}
+                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  Number(ledgerId) === ledger.id
+                    ? 'bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900'
+                    : 'bg-gray-100 dark:bg-gray-700/60 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+                }`}
+              >
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: ledger.color }} />
+                {ledger.name}
+              </button>
             ))}
-          </select>
-        </Field>
-
-        <Field label="Amount">
-          <div className="grid grid-cols-[1fr_auto] gap-2">
-            <input
-              type="number"
-              name="amount"
-              value={amount}
-              onChange={e => setAmount(e.target.value)}
-              placeholder="0.00"
-              min="0.01"
-              step="0.01"
-              autoFocus
-              className="input"
-            />
-            <select
-              name="currency"
-              value={selectedCurrency}
-              onChange={e => setSelectedCurrency(e.target.value)}
-              className="input w-28"
-            >
-              {currencies.map(c => <option key={c.code} value={c.code}>{c.code}</option>)}
-            </select>
           </div>
-        </Field>
 
-        <Field label="Wallet">
-          <div className="flex gap-2 items-center">
-            { availableWallets.length >= 1 ?
-              <select name="wallet" value={walletId} onChange={e => setWalletId(e.target.value)} className="input flex-1">
-                {availableWallets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-2">Amount</label>
+            <div className="flex items-baseline gap-2 border-b-2 border-gray-200 dark:border-gray-700 pb-2 focus-within:border-gray-900 dark:focus-within:border-gray-200">
+              <input
+                type="number"
+                name="amount"
+                value={amount}
+                onChange={e => setAmount(e.target.value)}
+                placeholder="0.00"
+                min="0.01"
+                step="0.01"
+                autoFocus
+                className="w-full text-5xl font-extrabold tracking-tight tabular-nums bg-transparent outline-none text-gray-900 dark:text-gray-100 placeholder-gray-300 dark:placeholder-gray-600"
+              />
+              <select
+                name="currency"
+                value={selectedCurrency}
+                onChange={e => setSelectedCurrency(e.target.value)}
+                className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-2 py-1 text-sm font-semibold text-gray-700 dark:text-gray-200"
+              >
+                {currencies.map(c => <option key={c.code} value={c.code}>{c.code}</option>)}
               </select>
-              :
-              <p className="font-semibold text-gray-900 dark:text-gray-100">Please, first create a wallet in target currency</p>
-            }
+            </div>
           </div>
-        </Field>
 
-        <Field label="Category">
-          <div className="flex gap-2 items-center">
-            {selectedCat && (
-              <span className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: selectedCat.color }} />
-            )}
-            <select name="category" value={categoryId} onChange={e => setCategoryId(e.target.value)} className="input flex-1">
-              {ledgerCategories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-2">Wallet</label>
+              {availableWallets.length >= 1 ? (
+                <select name="wallet" value={walletId} onChange={e => setWalletId(e.target.value)} className="input w-full">
+                  {availableWallets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+                </select>
+              ) : (
+                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Create a wallet in {selectedCurrency} first</p>
+              )}
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-2">Category</label>
+              <select name="category" value={categoryId} onChange={e => setCategoryId(e.target.value)} className="input w-full">
+                {ledgerCategories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
           </div>
-        </Field>
 
-        <Field label="Date">
-          <input type="date" name="date" value={date} onChange={e => setDate(e.target.value)} className="input" />
-        </Field>
+          <div className="grid grid-cols-1 gap-4">
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-2">Date</label>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setDate(today)}
+                  className={`rounded-lg px-3 py-2 text-xs font-semibold ${date === today ? 'bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900' : 'bg-gray-100 dark:bg-gray-700/60 text-gray-600 dark:text-gray-300'}`}>
+                  Today
+                </button>
+                <button type="button" onClick={() => setDate(new Date(Date.now() - 86400000).toISOString().split('T')[0])}
+                  className="rounded-lg px-3 py-2 text-xs font-semibold bg-gray-100 dark:bg-gray-700/60 text-gray-600 dark:text-gray-300">
+                  Yesterday
+                </button>
+                <input type="date" name="date" value={date} onChange={e => setDate(e.target.value)} className="input flex-1 min-w-[160px]" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-2">
+                Note <span className="normal-case tracking-normal font-normal">optional</span>
+              </label>
+              <input
+                type="text"
+                name="note"
+                value={note}
+                onChange={e => setNote(e.target.value)}
+                placeholder={selectedLedger?.type === 'income' ? 'e.g. Salary' : 'e.g. Grocery run'}
+                className="input w-full"
+              />
+            </div>
+          </div>
 
-        <Field label={<>Note <span className="text-gray-400 font-normal">(optional)</span></>}>
-          <input
-            type="text"
-            name="note"
-            value={note}
-            onChange={e => setNote(e.target.value)}
-            placeholder={selectedLedger?.type === 'income' ? 'e.g. Salary' : 'e.g. Grocery run'}
-            className="input"
-          />
-        </Field>
+          {success && (
+            <p className="text-sm text-green-600 dark:text-green-400 font-medium">Entry added</p>
+          )}
+          {error && <p className="text-sm text-red-500 dark:text-red-400">{error}</p>}
 
-        {success && (
-          <p className="text-sm text-green-600 dark:text-green-400 font-medium">
-            ✓ Entry added successfully!
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={loading || !ledgerId || ledgerCategories.length === 0 || availableWallets.length === 0}
+              className="rounded-xl bg-gray-900 dark:bg-gray-100 dark:text-gray-900 text-white px-5 py-2.5 text-sm font-semibold hover:bg-gray-800 dark:hover:bg-white disabled:opacity-40 transition-colors"
+            >
+              {loading ? 'Saving…' : 'Save entry'}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 shadow-sm p-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500">What will happen</p>
+        <div className="mt-4 space-y-3">
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl grid place-items-center text-xs font-bold"
+              style={{ backgroundColor: `${selectedCat?.color || '#9ca3af'}22`, color: selectedCat?.color || '#9ca3af' }}>
+              {(selectedCat?.name || '?').slice(0, 1).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+                {selectedCat?.name || 'Category'}{selectedWallet ? ` · ${selectedWallet.name}` : ''}
+              </p>
+              <p className="text-xs text-gray-400 truncate">{selectedLedger?.name || 'Ledger'} · {date}</p>
+            </div>
+          </div>
+          <p className={`text-3xl font-extrabold tracking-tight tabular-nums ${ledgerTone}`}>
+            {ledgerType === 'income' ? '+' : '−'}{previewAmount === null ? '0' : previewAmount} {selectedCurrency}
           </p>
-        )}
-        {error && <p className="text-sm text-red-500 dark:text-red-400">{error}</p>}
+        </div>
 
-        <button
-          type="submit"
-          disabled={loading || !ledgerId || ledgerCategories.length === 0 || availableWallets.length === 0}
-          className="w-full bg-blue-600 text-white rounded-lg py-2.5 text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
-        >
-          {loading ? 'Saving...' : 'Add Entry'}
-        </button>
-      </form>
-    </div>
-  )
-}
-
-function Field({ label, children }) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{label}</label>
-      {children}
+        <div className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-700/60 space-y-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-gray-500 dark:text-gray-400">Balance after</span>
+            <span className="font-semibold tabular-nums text-gray-900 dark:text-gray-100">
+              {balanceAfter === null ? '—' : format(balanceAfter, selectedWallet.currency)}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-gray-500 dark:text-gray-400">Wallet</span>
+            <span className="font-semibold text-gray-900 dark:text-gray-100">{selectedWallet?.name || '—'}</span>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

@@ -85,7 +85,7 @@ export default function WalletCard({
   }, [canSaveCreds, credentialFields, credentialValues, onUpdated, selectedExchange, slug, wallet.id])
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 flex flex-col gap-4">
+    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6 flex flex-col gap-4">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -157,20 +157,20 @@ export default function WalletCard({
               <button
                 onClick={() => onRefreshLive(wallet)}
                 disabled={loadingLive}
-                className="px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 transition-colors"
+                className="px-3 py-1.5 text-sm bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white text-white rounded-xl disabled:opacity-50 transition-colors"
               >
                 {loadingLive ? 'Loading…' : 'Refresh'}
               </button>
             )}
             <button
               onClick={() => setShowCreds(v => !v)}
-              className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition-colors"
             >
               {wallet.has_credentials ? 'Update credentials' : 'Set credentials'}
             </button>
           </div>
           {showCreds && (
-            <div className="mt-3 space-y-2 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+            <div className="mt-3 space-y-2 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl">
               <select
                 value={slug}
                 onChange={e => setSlug(e.target.value)}

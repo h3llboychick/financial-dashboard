@@ -71,19 +71,19 @@ export default function Wallets({onDataChange}) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Wallets</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100">Wallets</h2>
         <div className="flex items-center gap-2">
           {fiatWallets.length > 1 && (
             <button
               onClick={() => setShowTransferForm(v => !v)}
-              className="px-4 py-2 text-sm border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              className="px-4 py-2 text-sm border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             >
               {showTransferForm ? 'Cancel' : 'Transfer'}
             </button>
           )}
           <button
             onClick={() => setShowAddForm(v => !v)}
-            className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+            className="px-4 py-2 text-sm bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white text-white rounded-xl transition-colors"
           >
             {showAddForm ? 'Cancel' : '+ Add Wallet'}
           </button>
@@ -91,17 +91,27 @@ export default function Wallets({onDataChange}) {
       </div>
 
       {wallets?.length > 0 && (
-        <section className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5">
-          <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500 font-medium">
-            Overall Balance
+        <section className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6 flex flex-wrap items-end gap-8">
+          <div>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 font-semibold">
+            Overall balance
           </p>
-          <p className="text-3xl font-bold text-gray-900 dark:text-gray-100 mt-1">
+          <p className="text-4xl font-extrabold tracking-tight tabular-nums text-gray-900 dark:text-gray-100 mt-1">
             {format(overallBalance)}
           </p>
+          </div>
+          <div className="ml-auto">
+          <p className="text-[11px] uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 font-semibold">
+            Wallets
+          </p>
+          <p className="text-4xl font-extrabold tracking-tight tabular-nums text-gray-900 dark:text-gray-100 mt-1">
+            {wallets.length}
+          </p>
+          </div>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
             Converted to {currency.code}{exchangeLoading ? ' · loading exchange balance' : ''}
           </p>
-          {ratesError && <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">{ratesError}</p>}
+          {ratesError && <p className="text-xs text-amber-600 dark:text-amber-400 mt-2 basis-full">{ratesError}</p>}
           {exchangeErrors.length > 0 && (
             <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">
               Exchange unavailable: {exchangeErrors[0]}

@@ -44,7 +44,7 @@ export default function AddWalletForm({ exchangeOptions, onCreated, onCancel }) 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 flex flex-col gap-3"
+      className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6 flex flex-col gap-3"
     >
       <h3 className="font-semibold text-gray-900 dark:text-gray-100">New Wallet</h3>
 
@@ -52,14 +52,14 @@ export default function AddWalletForm({ exchangeOptions, onCreated, onCancel }) 
         <button
           type="button"
           onClick={() => setType('fiat')}
-          className={`flex-1 py-1.5 text-sm rounded-lg border transition-colors ${type === 'fiat' ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+          className={`flex-1 py-1.5 text-sm rounded-xl border transition-colors ${type === 'fiat' ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
         >
           Fiat
         </button>
         <button
           type="button"
           onClick={() => setType('exchange')}
-          className={`flex-1 py-1.5 text-sm rounded-lg border transition-colors ${type === 'exchange' ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+          className={`flex-1 py-1.5 text-sm rounded-xl border transition-colors ${type === 'exchange' ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
         >
           Exchange
         </button>
@@ -71,19 +71,19 @@ export default function AddWalletForm({ exchangeOptions, onCreated, onCancel }) 
         value={name}
         onChange={e => setName(e.target.value)}
         required
-        className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
 
       {type === 'fiat' ? (
         <select
           value={currency}
           onChange={e => setCurrency(e.target.value)}
-          className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+          className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
         >
           {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.code}</option>)}
         </select>
       ) : (
-        <div className="px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-700/40 text-gray-500 dark:text-gray-400">
+        <div className="px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-700/40 text-gray-500 dark:text-gray-400">
           {exchangeCurrencyLabel}
         </div>
       )}
@@ -95,7 +95,7 @@ export default function AddWalletForm({ exchangeOptions, onCreated, onCancel }) 
             type="number"
             value={initialBalance}
             onChange={e => setInitialBalance(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
           />
         </div>
       )}
@@ -106,7 +106,7 @@ export default function AddWalletForm({ exchangeOptions, onCreated, onCancel }) 
         <button
           type="submit"
           disabled={saving || !name.trim() || !currency}
-          className="flex-1 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 transition-colors"
+          className="flex-1 py-2 text-sm bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white text-white rounded-xl disabled:opacity-50 transition-colors"
         >
           {saving ? 'Creating…' : 'Create Wallet'}
         </button>

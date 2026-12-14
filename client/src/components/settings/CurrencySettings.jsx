@@ -10,7 +10,7 @@ export default function CurrencySettings({ currency, setCurrency }) {
           <button
             key={c.code}
             onClick={() => setCurrency(c.code)}
-            className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
+            className={`px-3 py-2 rounded-xl text-sm font-medium border transition-colors ${
               currency.code === c.code
                 ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
                 : 'border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'

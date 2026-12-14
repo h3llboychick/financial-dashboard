@@ -79,10 +79,7 @@ export default function App() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
       <header className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 pt-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-500" />
-            <h1 className="text-[15px] font-bold tracking-tight text-gray-900 dark:text-gray-100">Financial Dashboard</h1>
-          </div>
+          <h1 className="text-[15px] font-bold tracking-tight text-gray-900 dark:text-gray-100">Financial Dashboard</h1>
           <div className="flex items-center gap-3">
             {user?.first_name && (
               <span className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">

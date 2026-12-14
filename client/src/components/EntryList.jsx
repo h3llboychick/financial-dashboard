@@ -83,7 +83,7 @@ export default function EntryList({ entries, wallets, ledgers, categories, onDat
     }
   }
 
-  const selectCls = 'border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100'
+  const selectCls = 'border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100'
 
   return (
     <div className="space-y-4">
@@ -373,7 +373,7 @@ function EditEntryModal({ entry, wallets, ledgers, categories, onClose, onSaved 
             <button
               type="submit"
               disabled={saving || !ledgerId || !categoryId || !walletId || availableWallets.length === 0}
-              className="px-4 py-2 rounded-lg bg-blue-600 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="px-4 py-2 rounded-xl bg-blue-600 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
             >
               {saving ? 'Saving…' : 'Save changes'}
             </button>
