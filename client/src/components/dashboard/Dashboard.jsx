@@ -39,9 +39,14 @@ function daysUntil(date) {
 
 export default function Dashboard({ entries, wallets = [], ledgers, categories, onAddEntry, onNavigate }) {
   const { currency, format } = useCurrency()
+  // Wallet currencies matter as much as entry currencies: without their rates
+  // the total on this card disagrees with the Wallets screen.
   const sourceCurrencies = useMemo(() =>
-    [...new Set(entries.map(entry => getEntryCurrency(entry)))].sort(),
-    [entries]
+    [...new Set([
+      ...entries.map(entry => getEntryCurrency(entry)),
+      ...wallets.map(wallet => wallet.currency),
+    ].filter(Boolean))].sort(),
+    [entries, wallets]
   )
   const { exchangeRateState, ratesError, ratesLoading } = useExchangeRates({
     currencyCode: currency.code,
@@ -209,7 +214,7 @@ export default function Dashboard({ entries, wallets = [], ledgers, categories, 
           </div>
           {wallets.length === 0 ? (
             <p className="text-sm text-gray-400">No wallets yet</p>
-          ) : [...wallets].sort((left, right) => (Number(right.balance) || 0) - (Number(left.balance) || 0)).slice(0, 3).map(wallet => (
+          ) : [...wallets].sort((left, right) => (Number(right.balance) || 0) - (Number(left.balance) || 0)).map(wallet => (
             <div key={wallet.id} className={ROW}>
               <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-300 grid place-items-center text-xs font-bold">
                 {(wallet.name || '?').slice(0, 1).toUpperCase()}
