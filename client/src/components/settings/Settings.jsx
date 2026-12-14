@@ -17,21 +17,25 @@ export default function Settings({ ledgers, categories, onDataChange }) {
   }, [defaultLedger, ledgers, selectedLedgerId])
 
   return (
-    <div className="space-y-8 max-w-2xl">
-      <CurrencySettings currency={currency} setCurrency={setCurrency} />
-      <LedgerSettings
-        ledgers={ledgers}
-        selectedLedgerId={selectedLedgerId}
-        setSelectedLedgerId={setSelectedLedgerId}
-        onDataChange={onDataChange}
-      />
-      <CategorySettings
-        ledgers={ledgers}
-        categories={categories}
-        selectedLedgerId={selectedLedgerId}
-        setSelectedLedgerId={setSelectedLedgerId}
-        onDataChange={onDataChange}
-      />
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <div className="space-y-4">
+        <CurrencySettings currency={currency} setCurrency={setCurrency} />
+      </div>
+      <div className="space-y-4">
+        <LedgerSettings
+          ledgers={ledgers}
+          selectedLedgerId={selectedLedgerId}
+          setSelectedLedgerId={setSelectedLedgerId}
+          onDataChange={onDataChange}
+        />
+        <CategorySettings
+          ledgers={ledgers}
+          categories={categories}
+          selectedLedgerId={selectedLedgerId}
+          setSelectedLedgerId={setSelectedLedgerId}
+          onDataChange={onDataChange}
+        />
+      </div>
     </div>
   )
 }
@@ -93,7 +97,7 @@ function LedgerSettings({ ledgers, selectedLedgerId, setSelectedLedgerId, onData
         <button
           type="submit"
           disabled={saving || !name.trim()}
-          className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors whitespace-nowrap"
+          className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors whitespace-nowrap"
         >
           Add
         </button>
@@ -213,7 +217,7 @@ function CategorySettings({ ledgers, categories, selectedLedgerId, setSelectedLe
           />
           <label
             htmlFor="cat-color"
-            className="block w-9 h-9 rounded-lg border border-gray-200 dark:border-gray-600 cursor-pointer"
+            className="block w-9 h-9 rounded-xl border border-gray-200 dark:border-gray-600 cursor-pointer"
             style={{ backgroundColor: color }}
             title="Pick color"
           />
@@ -229,7 +233,7 @@ function CategorySettings({ ledgers, categories, selectedLedgerId, setSelectedLe
         <button
           type="submit"
           disabled={saving || !name.trim() || !selectedLedger}
-          className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors whitespace-nowrap"
+          className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors whitespace-nowrap"
         >
           Add
         </button>

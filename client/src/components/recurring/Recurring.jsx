@@ -15,7 +15,7 @@ function todayIso() {
 }
 
 const labelCls = 'text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500'
-const fieldCls = 'px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+const fieldCls = 'px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100'
 const fullFieldCls = `${fieldCls} w-full`
 
 export default function Recurring({ ledgers, wallets, categories, onDataChange }) {
@@ -85,7 +85,7 @@ export default function Recurring({ ledgers, wallets, categories, onDataChange }
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Recurring payments</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100">Recurring payments</h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
             Entries appear automatically on the schedule you set, both income and spending.
           </p>
@@ -93,7 +93,7 @@ export default function Recurring({ ledgers, wallets, categories, onDataChange }
         {!creating && (
           <button
             onClick={() => { setCreating(true); setEditingId(null) }}
-            className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+            className="px-4 py-2 text-sm bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white text-white rounded-xl transition-colors"
           >
             + Add rule
           </button>
@@ -123,7 +123,7 @@ export default function Recurring({ ledgers, wallets, categories, onDataChange }
       )}
 
       {rules.length > 0 && (
-        <ul className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
+        <ul className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
           {orderedRules.map(rule => (
             <li key={rule.id} className="px-4 py-3">
               {editingId === rule.id ? (
@@ -270,7 +270,7 @@ function RecurringForm({ rule = null, ledgers, wallets, categories, onSaved, onC
       onSubmit={handleSubmit}
       className={rule
         ? 'flex flex-col gap-4'
-        : 'bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5 flex flex-col gap-4'}
+        : 'bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-5 sm:p-5 flex flex-col gap-4'}
     >
       <h3 className="font-semibold text-gray-900 dark:text-gray-100">
         {rule ? `Edit ${rule.name}` : 'New recurring payment'}
@@ -402,7 +402,7 @@ function RecurringForm({ rule = null, ledgers, wallets, categories, onSaved, onC
         <button
           type="submit"
           disabled={saving || !canSubmit}
-          className="px-5 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 transition-colors"
+          className="px-5 py-2 text-sm bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white text-white rounded-xl disabled:opacity-50 transition-colors"
         >
           {saving ? 'Saving…' : rule ? 'Save changes' : 'Create rule'}
         </button>

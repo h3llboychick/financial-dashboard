@@ -53,12 +53,12 @@ export default function TransferForm({ wallets, onCreated, onCancel }) {
     }
   }, [canSubmit, fromId, toId, parsedAmount, date, note, onCreated])
 
-  const fieldCls = 'px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+  const fieldCls = 'px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100'
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 flex flex-col gap-3"
+      className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6 flex flex-col gap-3"
     >
       <h3 className="font-semibold text-gray-900 dark:text-gray-100">New Transfer</h3>
       <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -112,7 +112,7 @@ export default function TransferForm({ wallets, onCreated, onCancel }) {
         <button
           type="submit"
           disabled={saving || !canSubmit}
-          className="flex-1 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 transition-colors"
+          className="flex-1 py-2 text-sm bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white text-white rounded-xl disabled:opacity-50 transition-colors"
         >
           {saving ? 'Moving…' : 'Transfer'}
         </button>
