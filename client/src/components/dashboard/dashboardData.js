@@ -51,6 +51,24 @@ export const useDashboardData = ({ entries, ledgers, categories, selectedYear, s
     exchangeRateState,
   }), [monthEntries, donutDimension, ledgerMap, exchangeRateState, currencyCode])
 
+  const expenseLedger = useMemo(() => ledgers.find(ledger => ledger.type === 'expense'), [ledgers])
+  const categoryBars = useMemo(() => buildDonutData({
+    monthEntries,
+    dimension: expenseLedger?.id ?? LEDGER_BREAKDOWN,
+    ledgerMap,
+    currencyCode,
+    exchangeRateState,
+  }).rows, [monthEntries, expenseLedger, ledgerMap, currencyCode, exchangeRateState])
+
+  const previousBalance = useMemo(() => {
+    const before = entries.filter(entry => {
+      const { year, month } = getYearMonth(entry.date)
+      return year * 12 + month < selectedYear * 12 + selectedMonth
+    })
+    const beforeTotals = totalsFor(before, ledgerMap, currencyCode, exchangeRateState)
+    return beforeTotals.income - beforeTotals.expense - beforeTotals.investment
+  }, [entries, selectedYear, selectedMonth, ledgerMap, currencyCode, exchangeRateState])
+
   const barData = useMemo(() => {
     const result = []
     for (let i = 11; i >= 0; i--) {
@@ -90,8 +108,8 @@ export const useDashboardData = ({ entries, ledgers, categories, selectedYear, s
     
   return {
     filters: { years },
-    summary: { totals, net, netChange },
-    charts: { barData, donut },
+    summary: { totals, net, netChange, previousBalance },
+    charts: { barData, donut, categoryBars },
     analytics,
   }
 }
