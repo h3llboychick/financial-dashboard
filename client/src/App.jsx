@@ -77,9 +77,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
-      <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 pt-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Financial Dashboard</h1>
+      <header className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 sticky top-0 z-10">
+        <div className="max-w-6xl mx-auto px-4 pt-4 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-500" />
+            <h1 className="text-[15px] font-bold tracking-tight text-gray-900 dark:text-gray-100">Financial Dashboard</h1>
+          </div>
           <div className="flex items-center gap-3">
             {user?.first_name && (
               <span className="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">
@@ -101,16 +104,16 @@ export default function App() {
             </button>
           </div>
         </div>
-        <nav className="max-w-5xl mx-auto px-4 mt-2 overflow-x-auto">
-          <div className="flex gap-1 border-b border-gray-200 dark:border-gray-700 min-w-max">
+        <nav className="max-w-6xl mx-auto px-4 mt-3 pb-3 overflow-x-auto">
+          <div className="flex gap-1.5 min-w-max">
             {TABS.map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
                   activeTab === tab
-                    ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400'
-                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                    ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
+                    : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800/60 hover:text-gray-800 dark:hover:text-gray-200'
                 }`}
               >
                 {tab}
@@ -120,7 +123,7 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-6">
+      <main className="max-w-6xl mx-auto px-4 py-6">
         {loading ? (
           <div className="flex items-center justify-center h-64">
             <p className="text-gray-400 dark:text-gray-500">Loading...</p>
@@ -132,7 +135,14 @@ export default function App() {
         ) : (
           <>
             {activeTab === 'Dashboard' && (
-              <Dashboard entries={entries} wallets={wallets} ledgers={ledgers} categories={categories}/>
+              <Dashboard
+                entries={entries}
+                wallets={wallets}
+                ledgers={ledgers}
+                categories={categories}
+                onAddEntry={() => setActiveTab('Add Entry')}
+                onNavigate={setActiveTab}
+              />
             )}
             {activeTab === 'Add Entry' && (
               <EntryForm
