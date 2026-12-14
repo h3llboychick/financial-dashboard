@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createEntry } from '../api.js'
+import { createEntry, createRecurringRule } from '../api.js'
+import { MONTHS, PRESETS, WEEKDAYS, buildSchedule } from './recurring/recurringSchedule.js'
 import { useCurrency } from '../contexts/CurrencyContext.jsx'
 
 export default function EntryForm({ wallets, ledgers, categories, onSuccess}) {
@@ -14,7 +15,13 @@ export default function EntryForm({ wallets, ledgers, categories, onSuccess}) {
   const [note, setNote] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [success, setSuccess] = useState(false)
+  const [success, setSuccess] = useState(null)
+  const [repeat, setRepeat] = useState(false)
+  const [preset, setPreset] = useState('month_day')
+  const [day, setDay] = useState(Number(today.slice(8, 10)))
+  const [weekday, setWeekday] = useState(new Date().getDay())
+  const [interval, setIntervalCount] = useState(1)
+  const [month, setMonth] = useState(new Date().getMonth() + 1)
   const successTimer = useRef(null)
 
   const ledgerCategories = useMemo(
@@ -65,23 +72,37 @@ export default function EntryForm({ wallets, ledgers, categories, onSuccess}) {
 
     setLoading(true)
     try {
-      await createEntry(
-        { 
-          currency: selectedCurrency, 
-          ledger_id: Number(ledgerId), 
-          amount: parsedAmount, 
+      if (repeat) {
+        await createRecurringRule({
+          ...buildSchedule({ preset, day, weekday, interval, month }),
+          name: note.trim() || selectedCat?.name || 'Recurring payment',
+          ledger_id: Number(ledgerId),
           wallet_id: Number(walletId),
           category_id: Number(categoryId),
-          note: note,
-          date: date
-        }
-      )
+          amount: parsedAmount,
+          start_date: date,
+          note: note.trim(),
+        })
+      } else {
+        await createEntry(
+          {
+            currency: selectedCurrency,
+            ledger_id: Number(ledgerId),
+            amount: parsedAmount,
+            wallet_id: Number(walletId),
+            category_id: Number(categoryId),
+            note: note,
+            date: date
+          }
+        )
+      }
       setAmount('')
       setNote('')
       setDate(today)
+      setRepeat(false)
       clearTimeout(successTimer.current)
-      setSuccess(true)
-      successTimer.current = setTimeout(() => setSuccess(false), 3000)
+      setSuccess(repeat ? 'Recurring payment created' : 'Entry added')
+      successTimer.current = setTimeout(() => setSuccess(null), 3000)
       onSuccess()
     } catch (err) {
       setError(err.message || 'Failed to save. Please try again.')
@@ -204,8 +225,58 @@ export default function EntryForm({ wallets, ledgers, categories, onSuccess}) {
             </div>
           </div>
 
+          <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-4">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" checked={repeat} onChange={event => setRepeat(event.target.checked)}
+                className="w-4 h-4 accent-gray-900 dark:accent-gray-100" />
+              <span>
+                <span className="block text-sm font-semibold text-gray-900 dark:text-gray-100">Make it recurring</span>
+                <span className="block text-xs text-gray-500 dark:text-gray-400">Saves a rule instead of a single entry, so it repeats on its own</span>
+              </span>
+            </label>
+
+            {repeat && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-1.5">Repeats</label>
+                  <select value={preset} onChange={event => setPreset(event.target.value)} className="input w-full">
+                    {PRESETS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+                  </select>
+                </div>
+                {(preset === 'month_day' || preset === 'every_n_months' || preset === 'yearly') && (
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-1.5">Day</label>
+                    <input type="number" min="1" max="31" value={day} onChange={event => setDay(Number(event.target.value))} className="input w-full" />
+                  </div>
+                )}
+                {preset === 'weekly' && (
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-1.5">Weekday</label>
+                    <select value={weekday} onChange={event => setWeekday(Number(event.target.value))} className="input w-full">
+                      {WEEKDAYS.map((name, index) => <option key={name} value={index}>{name}</option>)}
+                    </select>
+                  </div>
+                )}
+                {preset === 'yearly' && (
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-1.5">Month</label>
+                    <select value={month} onChange={event => setMonth(Number(event.target.value))} className="input w-full">
+                      {MONTHS.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
+                    </select>
+                  </div>
+                )}
+                {(preset === 'every_n_months' || preset === 'every_n_days' || preset === 'weekly') && (
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 mb-1.5">Every</label>
+                    <input type="number" min="1" max="365" value={interval} onChange={event => setIntervalCount(Number(event.target.value))} className="input w-full" />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           {success && (
-            <p className="text-sm text-green-600 dark:text-green-400 font-medium">Entry added</p>
+            <p className="text-sm text-green-600 dark:text-green-400 font-medium">{success}</p>
           )}
           {error && <p className="text-sm text-red-500 dark:text-red-400">{error}</p>}
 
@@ -215,7 +286,7 @@ export default function EntryForm({ wallets, ledgers, categories, onSuccess}) {
               disabled={loading || !ledgerId || ledgerCategories.length === 0 || availableWallets.length === 0}
               className="rounded-xl bg-gray-900 dark:bg-gray-100 dark:text-gray-900 text-white px-5 py-2.5 text-sm font-semibold hover:bg-gray-800 dark:hover:bg-white disabled:opacity-40 transition-colors"
             >
-              {loading ? 'Saving…' : 'Save entry'}
+              {loading ? 'Saving…' : repeat ? 'Save recurring payment' : 'Save entry'}
             </button>
           </div>
         </form>
